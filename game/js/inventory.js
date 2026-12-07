@@ -23,8 +23,8 @@ export function drawInventoryStrip(ctx, state, hoveredItem) {
   ctx.strokeStyle = '#c9a44e'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, STRIP_Y); ctx.lineTo(960, STRIP_Y); ctx.stroke();
   ctx.fillStyle = '#ffd98a';
-  ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.fillText('INVENTORY — click an object, then click where to use it', SLOT_X0, STRIP_Y + 4);
+  ctx.font = 'bold 13px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('POCKETS — click an object, then click where to use it', SLOT_X0, STRIP_Y + 4);
   state.inv.forEach((item, i) => {
     const x = SLOT_X0 + i * SLOT_W, y = STRIP_Y + 20;
     const selected = state.selected === item;
@@ -32,25 +32,29 @@ export function drawInventoryStrip(ctx, state, hoveredItem) {
     ctx.strokeStyle = selected ? '#7a3c00' : '#c9a44e';
     ctx.lineWidth = selected ? 3 : 2;
     ctx.beginPath(); ctx.roundRect(x, y, SLOT_W - 10, 34, 8); ctx.fill(); ctx.stroke();
-    drawItemIcon(ctx, item, x + 24, y + 17);
+    drawItemIcon(ctx, item, x + 26, y + 17, 1.45);
     ctx.fillStyle = selected ? '#2a1500' : '#ffeec2';
-    ctx.font = 'bold 13px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(ITEM_NAMES[item], x + 46, y + 18, SLOT_W - 56);
+    ctx.font = 'bold 14px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(ITEM_NAMES[item], x + 50, y + 18, SLOT_W - 60);
   });
   if (state.inv.length === 0) {
     ctx.fillStyle = 'rgba(255,238,194,0.55)';
     ctx.font = 'italic 14px Georgia, serif';
     ctx.fillText(state.ended ? '(empty — the letter is on its way)' : '(empty — the stopped clock keeps a loose brass hand)', SLOT_X0, STRIP_Y + 36);
   }
-  ctx.fillStyle = 'rgba(255,238,194,0.7)';
-  ctx.font = '12px Georgia, serif'; ctx.textAlign = 'right';
-  ctx.fillText('Click walk · double-click run · Space talk/use · ←→ walk', 946, STRIP_Y + 8);
+  ctx.fillStyle = '#ffd98a';
+  ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'right';
+  ctx.fillText('4:17 — the held minute', 946, STRIP_Y + 6);
+  ctx.fillStyle = 'rgba(255,238,194,0.65)';
+  ctx.font = '11px Georgia, serif';
+  ctx.fillText('click walk · double-click run · Space talk/use', 946, STRIP_Y + 27);
   ctx.restore();
 }
 
-export function drawItemIcon(ctx, item, cx, cy) {
+export function drawItemIcon(ctx, item, cx, cy, scale = 1) {
   ctx.save();
   ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
   if (item === 'hand') {
     ctx.strokeStyle = '#e8b64e'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(9, -12); ctx.stroke();

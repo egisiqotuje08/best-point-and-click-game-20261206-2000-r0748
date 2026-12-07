@@ -2,19 +2,22 @@
 // by silhouette: Nera's envelope coat and red scarf, Odo's tall stooped
 // ink-blue coat, white bun, and round spectacles.
 
-export function drawNera(ctx, x, groundY, walkPhase, facing, tick) {
+export function drawNera(ctx, x, groundY, walkPhase, facing, tick, scale = 1.32) {
   const bob = Math.abs(Math.sin(walkPhase)) * 3;
   const legSwing = Math.sin(walkPhase) * 11;
   ctx.save();
   ctx.translate(x, groundY);
-  ctx.scale(facing, 1);
+  ctx.scale(facing * scale, scale);
   // shadow
   ctx.fillStyle = 'rgba(8,8,24,0.35)';
   ctx.beginPath(); ctx.ellipse(0, 3, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
-  // legs
-  ctx.strokeStyle = '#26304f'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  // legs with amber courier shoes that read against the dark floor
+  ctx.strokeStyle = '#3d4c7e'; ctx.lineWidth = 8; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-6, -34); ctx.lineTo(-6 + legSwing, -2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(7, -34); ctx.lineTo(7 - legSwing, -2); ctx.stroke();
+  ctx.fillStyle = '#e8a33d';
+  ctx.beginPath(); ctx.ellipse(-6 + legSwing + 2, -1, 6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(7 - legSwing + 2, -1, 6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
   // envelope coat: wide trapezoid body
   const top = -96 - bob;
   ctx.fillStyle = '#f3e5c3';
@@ -36,12 +39,18 @@ export function drawNera(ctx, x, groundY, walkPhase, facing, tick) {
   // arm swinging with the walk
   ctx.strokeStyle = '#d9c08a'; ctx.lineWidth = 7;
   ctx.beginPath(); ctx.moveTo(14, top + 12); ctx.lineTo(24, top + 34 + legSwing * 0.4); ctx.stroke();
-  // head with dark bob hair
+  // head with dark bob hair, a face that reads at thumbnail size
   ctx.fillStyle = '#f2c49b';
   ctx.beginPath(); ctx.arc(0, top - 13, 12, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#2b2135';
   ctx.beginPath(); ctx.arc(0, top - 16, 13, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
   ctx.fillRect(-13, top - 18, 5, 14); ctx.fillRect(8, top - 18, 5, 14);
+  ctx.fillStyle = '#241a12';
+  ctx.beginPath(); ctx.arc(4.5, top - 13, 1.7, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#8a4a2a'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(4, top - 9, 3.4, 0.3, 2.4); ctx.stroke();
+  ctx.fillStyle = 'rgba(232,120,90,0.55)';
+  ctx.beginPath(); ctx.arc(8.5, top - 10, 2.6, 0, Math.PI * 2); ctx.fill();
   // red scarf knot — her silhouette marker
   ctx.fillStyle = '#c93b2e';
   ctx.beginPath(); ctx.arc(3, top + 2, 6, 0, Math.PI * 2); ctx.fill();
@@ -49,10 +58,11 @@ export function drawNera(ctx, x, groundY, walkPhase, facing, tick) {
   ctx.restore();
 }
 
-export function drawOdo(ctx, x, groundY, tick, holdingLedger) {
+export function drawOdo(ctx, x, groundY, tick, holdingLedger, scale = 1.28) {
   const sway = Math.sin(tick * 0.0016) * 1.6;
   ctx.save();
   ctx.translate(x, groundY);
+  ctx.scale(scale, scale);
   ctx.fillStyle = 'rgba(8,8,24,0.35)';
   ctx.beginPath(); ctx.ellipse(0, 3, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
   // tall stooped ink-blue coat
@@ -85,8 +95,16 @@ export function drawOdo(ctx, x, groundY, tick, holdingLedger) {
   ctx.beginPath(); ctx.arc(4, -144 + sway, 6, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(-1, -138 + sway, 11, Math.PI, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#c9a44e'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(-6, -131 + sway, 4.4, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(4, -131 + sway, 4.4, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-6, -131 + sway, 4.6, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(4, -131 + sway, 4.6, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-12, -128 + sway); ctx.lineTo(-16, -124 + sway); ctx.stroke();
+  // kind eyes behind the spectacles, a small smile, a white beard point
+  ctx.fillStyle = '#241a12';
+  ctx.beginPath(); ctx.arc(-6, -131 + sway, 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(4, -131 + sway, 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f4f1e6';
+  ctx.beginPath(); ctx.moveTo(-7, -122 + sway); ctx.lineTo(5, -122 + sway); ctx.lineTo(-1, -110 + sway); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#8a4a2a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(-1, -124 + sway, 3, 0.4, 2.7); ctx.stroke();
   ctx.restore();
 }

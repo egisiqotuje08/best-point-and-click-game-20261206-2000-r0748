@@ -38,6 +38,23 @@ failure answers; no combine-everything dead ends.
   hotspots + Odo dialogue line + inventory strip with two objects — all in
   screenshot 1.
 
+## Revision r2 — cover frame vs the strongest rival (7 Dec, ~09:30 WIB)
+
+Compared the cover against the harvested board leader (@adnyana's clockmaker
+room: big faced characters, dense props, exactly three verb labels, avatar
+dialogue, POCKETS inventory). Revised so the cover frame alone carries
+criterion 1: characters scaled up with readable faces (Nera's eye/smile/
+amber shoes, Odo's spectacles/beard), Queue Hall densified (pigeonhole wall,
+archive shelves, envelope garland, lanterns, parcels, rug), exactly three
+verb labels per screenshot (Talk to Odo / Read Accession Ledger / Look at
+Sealed Letter) with all hotspots still glowing, speaker medallion in the
+dialogue bar, POCKETS strip with larger icons and a "4:17 — the held
+minute" flavour clock, compact title/objective panel. Re-verified: 54/54
+chain test, dossier rebuilds clean (13 files, 90,765 bytes), screenshots
+re-inspected side-by-side with the rival at judge cover size (768×432).
+Theme stays non-lighthouse (the field is saturated with lighthouse entries),
+keeping the criterion-4 originality edge.
+
 ## Files
 
 game/index.html, game/style.css, game/js/{paint-kit, characters,

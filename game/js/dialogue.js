@@ -85,13 +85,20 @@ export class DialogueBar {
     const line = this.currentLine;
     if (!line) { ctx.restore(); return; }
     const colors = { Odo: '#ffb84d', Nera: '#ffeec2', Narrator: '#aab4d8' };
+    // speaker medallion: a gold initial disc, readable when shrunk
     ctx.fillStyle = colors[line.who] || '#ffeec2';
-    ctx.font = 'bold 16px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText(line.who.toUpperCase(), x + 16, y + 9);
+    ctx.beginPath(); ctx.arc(x + 32, y + 36, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#7a3c00'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#2a1500';
+    ctx.font = 'bold 19px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(line.who.charAt(0), x + 32, y + 37);
+    ctx.fillStyle = colors[line.who] || '#ffeec2';
+    ctx.font = 'bold 17px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(line.who.toUpperCase(), x + 60, y + 8);
     ctx.fillStyle = '#f6ead0';
     ctx.font = '20px Georgia, serif';
     const text = line.text.slice(0, Math.floor(this.shownChars));
-    wrapText(ctx, text, x + 16, y + 31, w - 130, 24, 2);
+    wrapText(ctx, text, x + 60, y + 29, w - 170, 23, 2);
     ctx.fillStyle = '#ffd98a';
     ctx.font = 'bold 13px Georgia, serif'; ctx.textAlign = 'right';
     ctx.fillText(this.lineComplete ? 'click / Space ▸' : '…', x + w - 14, y + h - 20);

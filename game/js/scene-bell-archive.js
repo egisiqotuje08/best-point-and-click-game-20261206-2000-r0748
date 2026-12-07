@@ -24,7 +24,19 @@ export function paintBellArchive(ctx, state, tick) {
   drawWitnessBell(ctx, f, tick);
   drawOutboundChute(ctx, f);
   drawBackDoor(ctx);
-  drawFloorBoards(ctx, 368, 960, '#3c2c56', 'rgba(14,8,32,0.5)');
+  drawFloorBoards(ctx, 368, 960, '#453058', 'rgba(14,8,32,0.5)');
+  ctx.save();
+  ctx.fillStyle = 'rgba(168,50,38,0.45)';
+  ctx.beginPath(); ctx.ellipse(520, 386, 240, 15, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,205,110,0.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(520, 386, 214, 11, 0, 0, Math.PI * 2); ctx.stroke();
+  // hanging lantern, left of the wheel
+  ctx.strokeStyle = '#6e4c0e'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(210, 0); ctx.lineTo(210, 74); ctx.stroke();
+  ctx.fillStyle = '#ffb84d'; ctx.fillRect(196, 74, 28, 36);
+  ctx.strokeStyle = '#7a3c00'; ctx.strokeRect(196, 74, 28, 36);
+  ctx.restore();
+  paintLamplightGlow(ctx, 210, 92, 130, 'rgba(255,196,92,0.22)');
   paintDustMotes(ctx, 960, 400, 31, tick);
   paintPaperGrain(ctx, 960, 400, 29, 0.05);
 }

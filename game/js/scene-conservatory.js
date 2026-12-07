@@ -24,6 +24,20 @@ export function paintConservatory(ctx, state, tick) {
   drawSideDoor(ctx, 8, 'QUEUE', 'HALL');
   drawSideDoor(ctx, 884, 'BELL', 'ARCHIVE');
   drawFloorBoards(ctx, 368, 960, '#2c4a3a', 'rgba(8,30,20,0.5)');
+  ctx.save();
+  ctx.fillStyle = 'rgba(38,110,84,0.55)';
+  ctx.beginPath(); ctx.ellipse(470, 386, 230, 15, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(190,255,225,0.5)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(470, 386, 205, 11, 0, 0, Math.PI * 2); ctx.stroke();
+  // potted paper plants along the floor line
+  for (const px of [300, 640]) {
+    ctx.fillStyle = '#a8542e'; ctx.fillRect(px - 14, 344, 28, 24);
+    ctx.strokeStyle = '#7fd4ae'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(px, 344); ctx.lineTo(px - 12, 322); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px, 344); ctx.lineTo(px + 2, 318); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px, 344); ctx.lineTo(px + 14, 324); ctx.stroke();
+  }
+  ctx.restore();
   paintDustMotes(ctx, 960, 400, 23, tick);
   paintPaperGrain(ctx, 960, 400, 19, 0.05);
 }

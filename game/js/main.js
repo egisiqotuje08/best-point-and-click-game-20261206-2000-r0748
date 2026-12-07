@@ -195,7 +195,8 @@ function draw(tick) {
   for (const h of hotspots) {
     const active = hoveredHotspot && hoveredHotspot.id === h.id;
     const near = Math.abs(player.x - h.walkX) < 120;
-    if (shotMode || active || near) {
+    const shotLabeled = shotMode && SHOT_LABELS[shotMode] && SHOT_LABELS[shotMode].includes(h.id);
+    if (shotLabeled || (!shotMode && (active || near))) {
       const aboveY = h.y - h.ry - 34;
       const labelY = aboveY < 72 ? h.y + h.ry + 10 : aboveY;
       drawLabelPill(ctx, h.x, labelY, verbFor(state, h.id), active || (shotMode && h.id === shotHighlight()));
@@ -203,12 +204,12 @@ function draw(tick) {
   }
   // title + objective
   ctx.save();
-  ctx.fillStyle = 'rgba(12,14,38,0.78)';
-  ctx.beginPath(); ctx.roundRect(12, 10, 470, 52, 8); ctx.fill();
-  ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 17px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.fillText('THE MUSEUM OF UNSENT THINGS', 24, 17);
-  ctx.fillStyle = '#f6ead0'; ctx.font = '13px Georgia, serif';
-  ctx.fillText(`${scene.name} — ${objectiveText()}`, 24, 40, 446);
+  ctx.fillStyle = 'rgba(12,14,38,0.82)';
+  ctx.beginPath(); ctx.roundRect(12, 8, 392, 46, 8); ctx.fill();
+  ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 16px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('THE MUSEUM OF UNSENT THINGS', 22, 13);
+  ctx.fillStyle = '#f6ead0'; ctx.font = '12px Georgia, serif';
+  ctx.fillText(`${scene.name} — ${objectiveText()}`, 22, 34, 372);
   ctx.restore();
   if (state.ended) drawEndingTableau(tick);
   dialogue.draw(ctx);
@@ -224,6 +225,15 @@ function draw(tick) {
 function shotHighlight() {
   return { cover: 'odo', conservatory: 'dryingRack', bell: 'witnessBell', end: 'cabinet' }[shotMode] || null;
 }
+
+// Exactly three verb labels per screenshot — the cover frame stays clean
+// and readable when shrunk, while every hotspot still glows as usable.
+const SHOT_LABELS = {
+  cover: ['odo', 'ledger', 'cabinetAlcove'],
+  conservatory: ['dryingRack', 'paperTree', 'odo'],
+  bell: ['witnessBell', 'cabinet', 'timeWheel'],
+  end: [],
+};
 
 function frame(now) {
   const dt = Math.min(50, now - lastTime);
@@ -320,8 +330,8 @@ function applyShotPreset() {
   if (shotMode === 'cover') {
     f.metOdo = true; m.stance = 'privacy'; f.readLedger = true; f.tookHand = true; f.tookThread = true;
     state.inv = ['hand', 'thread'];
-    player.x = 386; player.targetX = 470; player.phase = 1.15; player.facing = 1;
-    dialogue.start([{ who: 'Odo', text: 'You came back, Nera. The archive keeps what people could not bring themselves to send.' }], null, null);
+    player.x = 432; player.targetX = 520; player.phase = 1.15; player.facing = 1;
+    dialogue.start([{ who: 'Odo', text: 'You came back, Nera. The archive keeps what people could not send.' }], null, null);
     dialogue.showFullLine();
   } else if (shotMode === 'conservatory') {
     state.scene = 'conservatory';

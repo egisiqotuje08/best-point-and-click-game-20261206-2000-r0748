@@ -22,14 +22,22 @@ export function paintQueueHall(ctx, state, tick) {
     ctx.moveTo(ax, 400); ctx.lineTo(ax, 150); ctx.quadraticCurveTo(ax + 110, 40, ax + 220, 150); ctx.lineTo(ax + 220, 400);
     ctx.closePath(); ctx.fill();
   }
-  paintLamplightGlow(ctx, 480, 140, 330, 'rgba(255,196,92,0.30)');
-  paintLamplightGlow(ctx, 800, 300, 200, 'rgba(255,176,72,0.22)');
+  paintLamplightGlow(ctx, 480, 140, 330, 'rgba(255,196,92,0.34)');
+  paintLamplightGlow(ctx, 800, 300, 200, 'rgba(255,176,72,0.26)');
+  paintLamplightGlow(ctx, 250, 110, 170, 'rgba(255,196,92,0.18)');
+  drawEnvelopeGarland(ctx, tick);
+  drawPigeonholeWall(ctx);
+  drawArchiveShelves(ctx);
   drawHangingEnvelopes(ctx, tick);
   drawGiantStoppedClock(ctx, state.flags.tookHand);
   drawCabinetAlcove(ctx, state.flags.cabinetOpen);
   drawLedgerDesk(ctx);
   drawConservatoryDoor(ctx);
-  drawFloorBoards(ctx, 368, 960, '#4a3560', 'rgba(20,14,40,0.5)');
+  drawParcelStack(ctx);
+  drawHallLantern(ctx, 614, 88);
+  drawHallLantern(ctx, 306, 120);
+  drawFloorBoards(ctx, 368, 960, '#5a3a52', 'rgba(24,12,34,0.5)');
+  drawHallRug(ctx);
   paintDustMotes(ctx, 960, 400, 11, tick);
   paintPaperGrain(ctx, 960, 400, 7, 0.05);
 }
@@ -59,7 +67,7 @@ function drawGiantStoppedClock(ctx, handTaken) {
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(minA) * 68, cy - Math.cos(minA) * 68); ctx.stroke();
   } else {
     // ghost outline where the taken minute-hand used to point
-    ctx.strokeStyle = 'rgba(168,116,26,0.45)'; ctx.lineWidth = 4; ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = 'rgba(190,130,30,0.8)'; ctx.lineWidth = 5; ctx.setLineDash([7, 4]);
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(minA) * 68, cy - Math.cos(minA) * 68); ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -120,6 +128,92 @@ function drawConservatoryDoor(ctx) {
   ctx.fillStyle = '#dffce9'; ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillText('PAPER', 910, 318); ctx.fillText('GARDEN', 910, 332);
   ctx.fillStyle = '#c9a44e'; ctx.beginPath(); ctx.arc(892, 272, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawEnvelopeGarland(ctx, tick) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(240,225,190,0.65)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 26); ctx.quadraticCurveTo(480, 74, 960, 22); ctx.stroke();
+  const colors = ['#c93b2e', '#ffb84d', '#7fd4ae', '#4d7dd1', '#e8cf9e'];
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10;
+    const x = t * 960;
+    const y = 26 + Math.sin(t * Math.PI) * 26 + (1 - t) * 0;
+    const sway = Math.sin(tick * 0.0013 + i * 1.8) * 2;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.moveTo(x - 13, y + sway); ctx.lineTo(x + 13, y + sway); ctx.lineTo(x, y + 24 + sway);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPigeonholeWall(ctx) {
+  ctx.save();
+  ctx.fillStyle = '#3a2c14'; ctx.fillRect(36, 56, 196, 88);
+  ctx.strokeStyle = '#c9a44e'; ctx.lineWidth = 3; ctx.strokeRect(36, 56, 196, 88);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 5; c++) {
+      const x = 44 + c * 38, y = 64 + r * 28;
+      ctx.fillStyle = '#241a0c'; ctx.fillRect(x, y, 30, 20);
+      if ((r * 5 + c) % 3 !== 2) drawEnvelope(ctx, x + 3, y + 4, 24, 13, '#f3e5c3', '#e8cf9e');
+    }
+  }
+  ctx.restore();
+}
+
+function drawArchiveShelves(ctx) {
+  ctx.save();
+  ctx.fillStyle = '#5e3c1e';
+  ctx.fillRect(700, 128, 196, 8); ctx.fillRect(700, 178, 196, 8);
+  const jars = [[712, '#7fd4ae'], [740, '#ffb84d'], [768, '#4d7dd1']];
+  for (const [x, color] of jars) {
+    ctx.fillStyle = color; ctx.globalAlpha = 0.75;
+    ctx.fillRect(x, 104, 20, 24); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#3a2c14'; ctx.fillRect(x + 3, 98, 14, 6);
+  }
+  const books = ['#a83226', '#2a6b52', '#c9a44e', '#4d7dd1', '#7a2e22'];
+  books.forEach((color, i) => {
+    ctx.fillStyle = color; ctx.fillRect(806 + i * 16, 102, 12, 26);
+  });
+  books.forEach((color, i) => {
+    ctx.fillStyle = color; ctx.fillRect(716 + i * 15, 152, 11, 26);
+  });
+  drawEnvelope(ctx, 806, 150, 40, 26, '#f6ead0', '#dcc491');
+  drawEnvelope(ctx, 850, 152, 34, 22, '#e9dcc0', '#dcc491');
+  ctx.restore();
+}
+
+function drawParcelStack(ctx) {
+  ctx.save();
+  ctx.fillStyle = '#8a5f2e'; ctx.fillRect(228, 330, 54, 38);
+  ctx.fillStyle = '#a8743a'; ctx.fillRect(240, 300, 42, 32);
+  ctx.strokeStyle = '#5e3c12'; ctx.lineWidth = 2;
+  ctx.strokeRect(228, 330, 54, 38); ctx.strokeRect(240, 300, 42, 32);
+  ctx.beginPath(); ctx.moveTo(255, 330); ctx.lineTo(255, 368); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(240, 316); ctx.lineTo(282, 316); ctx.stroke();
+  ctx.fillStyle = '#f3e5c3'; ctx.fillRect(246, 338, 18, 11);
+  ctx.restore();
+}
+
+function drawHallLantern(ctx, x, y) {
+  ctx.save();
+  ctx.strokeStyle = '#6e4c0e'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, y); ctx.stroke();
+  ctx.fillStyle = '#ffb84d'; ctx.fillRect(x - 13, y, 26, 34);
+  ctx.strokeStyle = '#7a3c00'; ctx.lineWidth = 2; ctx.strokeRect(x - 13, y, 26, 34);
+  ctx.fillStyle = '#fff3cf'; ctx.fillRect(x - 7, y + 8, 14, 18);
+  ctx.restore();
+  paintLamplightGlow(ctx, x, y + 17, 120, 'rgba(255,196,92,0.20)');
+}
+
+function drawHallRug(ctx) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(168,50,38,0.5)';
+  ctx.beginPath(); ctx.ellipse(480, 386, 230, 15, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,205,110,0.6)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(480, 386, 205, 11, 0, 0, Math.PI * 2); ctx.stroke();
   ctx.restore();
 }
 
