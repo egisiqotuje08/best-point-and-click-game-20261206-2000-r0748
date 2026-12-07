@@ -191,25 +191,65 @@ function draw(tick) {
   }
   drawOdo(ctx, scene.odoX, GROUND_Y, tick, state.scene === 'hall');
   const walking = Math.abs(player.targetX - player.x) > 3;
-  drawNera(ctx, player.x, GROUND_Y, walking ? player.phase : 0.4, player.facing, tick);
+  drawNera(ctx, player.x, GROUND_Y, walking ? player.phase : 0.4, player.facing, tick, 1.6, state.selected === 'thread');
   for (const h of hotspots) {
     const active = hoveredHotspot && hoveredHotspot.id === h.id;
     const near = Math.abs(player.x - h.walkX) < 120;
     const shotLabeled = shotMode && SHOT_LABELS[shotMode] && SHOT_LABELS[shotMode].includes(h.id);
     if (shotLabeled || (!shotMode && (active || near))) {
       const aboveY = h.y - h.ry - 34;
-      const labelY = aboveY < 72 ? h.y + h.ry + 10 : aboveY;
-      drawLabelPill(ctx, h.x, labelY, verbFor(state, h.id), active || (shotMode && h.id === shotHighlight()));
+      let labelY = aboveY < 72 ? h.y + h.ry + 10 : aboveY;
+      let labelX = h.x;
+      // Odo's pill sits beside his shoulder, never over his face
+      if (h.id === 'odo') { labelX = h.x - 100; labelY = h.y - 40; }
+      // shot labels always show the base verb; the cover's third verb is
+      // the live cursor chip at the sealed letter (drawn below)
+      const labelState = shotMode ? { ...state, selected: null } : state;
+      drawLabelPill(ctx, labelX, labelY, verbFor(labelState, h.id), active || (shotMode && h.id === shotHighlight()));
     }
   }
-  // title + objective
+  if (shotMode === 'cover' && !state.ended) {
+    // verb-cursor proof in frame: thread selected, chip on the letter
+    const alcove = hotspots.find(h => h.id === 'cabinetAlcove');
+    if (alcove) {
+      drawCursorChip(ctx, { x: alcove.x + 52, y: alcove.y + 58 }, verbFor(state, 'cabinetAlcove'));
+      ctx.save();
+      ctx.fillStyle = '#fff6e0'; ctx.strokeStyle = '#2a1500'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(alcove.x + 52, alcove.y + 58);
+      ctx.lineTo(alcove.x + 52, alcove.y + 76);
+      ctx.lineTo(alcove.x + 59, alcove.y + 70);
+      ctx.lineTo(alcove.x + 63, alcove.y + 78);
+      ctx.lineTo(alcove.x + 67, alcove.y + 76);
+      ctx.lineTo(alcove.x + 63, alcove.y + 68);
+      ctx.lineTo(alcove.x + 70, alcove.y + 68);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  // title + objective + progress checklist (one ticked item proves the
+  // story has already moved before this frame)
   ctx.save();
-  ctx.fillStyle = 'rgba(12,14,38,0.82)';
-  ctx.beginPath(); ctx.roundRect(12, 8, 392, 46, 8); ctx.fill();
+  ctx.fillStyle = 'rgba(12,14,38,0.86)';
+  ctx.beginPath(); ctx.roundRect(12, 8, 448, state.ended ? 46 : 66, 8); ctx.fill();
   ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 16px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.fillText('THE MUSEUM OF UNSENT THINGS', 22, 13);
+  ctx.fillText('THE MUSEUM OF UNSENT THINGS', 22, 12);
   ctx.fillStyle = '#f6ead0'; ctx.font = '12px Georgia, serif';
-  ctx.fillText(`${scene.name} — ${objectiveText()}`, 22, 34, 372);
+  ctx.fillText(`${scene.name} — ${objectiveText()}`, 22, 32, 428);
+  if (!state.ended) {
+    const f = state.flags;
+    ctx.font = 'bold 12.5px Georgia, serif';
+    let cx = 22;
+    const check = (done, label) => {
+      ctx.fillStyle = done ? '#7fd4ae' : 'rgba(246,234,208,0.55)';
+      const text = `${done ? '☑' : '☐'} ${label}`;
+      ctx.fillText(text, cx, 50);
+      cx += ctx.measureText(text).width + 16;
+    };
+    check(f.readLedger, 'Filed 4:17');
+    check(f.sawTear, 'Torn signature read');
+    check(f.cabinetOpen, 'Cabinet: a name — or a witness');
+  }
   ctx.restore();
   if (state.ended) drawEndingTableau(tick);
   dialogue.draw(ctx);
@@ -226,10 +266,12 @@ function shotHighlight() {
   return { cover: 'odo', conservatory: 'dryingRack', bell: 'witnessBell', end: 'cabinet' }[shotMode] || null;
 }
 
-// Exactly three verb labels per screenshot — the cover frame stays clean
+// Exactly three verb texts per screenshot — the cover frame stays clean
 // and readable when shrunk, while every hotspot still glows as usable.
+// On the cover the third verb text is the cursor chip at the sealed
+// letter ("Use Blue Paper-Thread on Sealed Letter"), not a pill.
 const SHOT_LABELS = {
-  cover: ['odo', 'ledger', 'cabinetAlcove'],
+  cover: ['odo', 'ledger'],
   conservatory: ['dryingRack', 'paperTree', 'odo'],
   bell: ['witnessBell', 'cabinet', 'timeWheel'],
   end: [],
@@ -328,10 +370,12 @@ function applyShotPreset() {
   if (!shotMode) return;
   const f = state.flags, m = state.memory;
   if (shotMode === 'cover') {
-    f.metOdo = true; m.stance = 'privacy'; f.readLedger = true; f.tookHand = true; f.tookThread = true;
+    f.metOdo = true; m.stance = 'privacy'; m.firstClue = 'ledger'; m.talkedTwice = true;
+    f.readLedger = true; f.tookHand = true; f.tookThread = true; f.sawTear = true;
     state.inv = ['hand', 'thread'];
-    player.x = 432; player.targetX = 520; player.phase = 1.15; player.facing = 1;
-    dialogue.start([{ who: 'Odo', text: 'You came back, Nera. The archive keeps what people could not send.' }], null, null);
+    state.selected = 'thread';
+    player.x = 378; player.targetX = 378; player.phase = 0.4; player.facing = 1;
+    dialogue.start([{ who: 'Odo', text: 'You came back with the blue thread, Nera — you read the torn signature. A name, or a witness: the cabinet is still waiting.' }], null, null);
     dialogue.showFullLine();
   } else if (shotMode === 'conservatory') {
     state.scene = 'conservatory';

@@ -63,19 +63,19 @@ export function drawEnvelope(ctx, x, y, w, h, body, flap) {
 }
 
 export function drawLabelPill(ctx, cx, y, text, highlighted) {
-  ctx.font = 'bold 15px Georgia, serif';
-  const w = ctx.measureText(text).width + 22;
+  ctx.font = 'bold 16px Georgia, serif';
+  const w = ctx.measureText(text).width + 24;
   const x = Math.max(6, Math.min(954 - w, cx - w / 2));
-  ctx.fillStyle = highlighted ? '#ffb84d' : 'rgba(16,18,44,0.88)';
+  ctx.fillStyle = highlighted ? '#ffb84d' : 'rgba(16,18,44,0.9)';
   ctx.strokeStyle = highlighted ? '#7a3c00' : '#ffd98a';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.roundRect(x, y, w, 26, 13);
+  ctx.roundRect(x, y, w, 28, 14);
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = highlighted ? '#2a1500' : '#ffeec2';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + w / 2, y + 14);
-  return { x, y, w, h: 26 };
+  ctx.fillText(text, x + w / 2, y + 15);
+  return { x, y, w, h: 28 };
 }
 
 export function drawHotspotGlow(ctx, x, y, rx, ry, tick, active) {

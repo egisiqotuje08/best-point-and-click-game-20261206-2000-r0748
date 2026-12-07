@@ -26,16 +26,21 @@ export function drawInventoryStrip(ctx, state, hoveredItem) {
   ctx.font = 'bold 13px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   ctx.fillText('POCKETS — click an object, then click where to use it', SLOT_X0, STRIP_Y + 4);
   state.inv.forEach((item, i) => {
-    const x = SLOT_X0 + i * SLOT_W, y = STRIP_Y + 20;
+    const x = SLOT_X0 + i * SLOT_W, y = STRIP_Y + 19;
     const selected = state.selected === item;
     ctx.fillStyle = selected ? '#ffb84d' : (hoveredItem === item ? '#2a2f63' : '#1b2150');
     ctx.strokeStyle = selected ? '#7a3c00' : '#c9a44e';
-    ctx.lineWidth = selected ? 3 : 2;
-    ctx.beginPath(); ctx.roundRect(x, y, SLOT_W - 10, 34, 8); ctx.fill(); ctx.stroke();
-    drawItemIcon(ctx, item, x + 26, y + 17, 1.45);
+    ctx.lineWidth = selected ? 3.5 : 2;
+    ctx.beginPath(); ctx.roundRect(x, y, SLOT_W - 10, 36, 8); ctx.fill(); ctx.stroke();
+    if (selected) {
+      ctx.fillStyle = '#7a3c00';
+      ctx.font = 'bold 10px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('HELD', x + 8, y + 3);
+    }
+    drawItemIcon(ctx, item, x + 25, y + 19, 1.95);
     ctx.fillStyle = selected ? '#2a1500' : '#ffeec2';
-    ctx.font = 'bold 14px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(ITEM_NAMES[item], x + 50, y + 18, SLOT_W - 60);
+    ctx.font = 'bold 15.5px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(ITEM_NAMES[item], x + 58, y + 19, SLOT_W - 66);
   });
   if (state.inv.length === 0) {
     ctx.fillStyle = 'rgba(255,238,194,0.55)';

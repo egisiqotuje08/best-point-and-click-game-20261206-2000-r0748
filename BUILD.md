@@ -55,6 +55,28 @@ re-inspected side-by-side with the rival at judge cover size (768×432).
 Theme stays non-lighthouse (the field is saturated with lighthouse entries),
 keeping the criterion-4 originality edge.
 
+## Revision r3 — decisive criterion-1 cover (7 Dec, ~09:45 WIB)
+
+Blind-duel r2 verdict: cover-vs-cover BT 0.66 (gate 0.75), criterion-1 tied
+vs the strongest rival. Revised the cover to win criterion 1 decisively at
+384px: Nera (×1.6) and Odo (×1.54) scaled up with bigger front-facing
+features (both eyes, brows, open speaking mouth, spectacles, beard) and
+gestures (Nera raises the blue thread spool, Odo gestures mid-sentence);
+a glowing paper moth mascot added beside the sealed-letter alcove as the
+museum's third focal charm. The cover dialogue now proves NPC memory in
+frame ("You came back with the blue thread, Nera — you read the torn
+signature. A name, or a witness: the cabinet is still waiting."), the
+title panel carries a progress checklist (☑ Filed 4:17 · ☑ Torn signature
+read · ☐ Cabinet: a name — or a witness), and the verb cursor is live in
+frame: thread selected (HELD in POCKETS), chip "Use Blue Paper-Thread on
+Sealed Letter" with cursor arrow at the alcove — exactly three verb texts
+on the cover (Talk to Odo / Read Accession Ledger / the cursor chip).
+Inventory icons enlarged (×1.95) with bolder names; Queue Hall warmed and
+densified (letter bundles, archive ladder, hanging parcels, warm floor
+pools), 4:17 clock enlarged and kept dominant. Visual direction:
+openai-gpt6-astra (Multos :18091). Re-verified: 54/54 chain test, dossier
+rebuilds clean, screenshots re-inspected shrunk side-by-side vs the rival.
+
 ## Files
 
 game/index.html, game/style.css, game/js/{paint-kit, characters,

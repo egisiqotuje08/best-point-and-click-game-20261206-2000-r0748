@@ -3,6 +3,7 @@
 // cabinet in its alcove. This is the cover scene.
 
 import { paintVerticalGradient, paintLamplightGlow, paintPaperGrain, paintDustMotes, drawEnvelope, drawFloorBoards } from './paint-kit.js';
+import { drawPaperMoth } from './characters.js';
 
 export const QUEUE_HALL_HOTSPOTS = [
   { id: 'odo', label: 'Talk to Odo', x: 676, y: 300, rx: 52, ry: 78, walkX: 604 },
@@ -22,28 +23,34 @@ export function paintQueueHall(ctx, state, tick) {
     ctx.moveTo(ax, 400); ctx.lineTo(ax, 150); ctx.quadraticCurveTo(ax + 110, 40, ax + 220, 150); ctx.lineTo(ax + 220, 400);
     ctx.closePath(); ctx.fill();
   }
-  paintLamplightGlow(ctx, 480, 140, 330, 'rgba(255,196,92,0.34)');
-  paintLamplightGlow(ctx, 800, 300, 200, 'rgba(255,176,72,0.26)');
-  paintLamplightGlow(ctx, 250, 110, 170, 'rgba(255,196,92,0.18)');
+  paintLamplightGlow(ctx, 480, 140, 360, 'rgba(255,196,92,0.42)');
+  paintLamplightGlow(ctx, 800, 300, 220, 'rgba(255,176,72,0.34)');
+  paintLamplightGlow(ctx, 250, 110, 190, 'rgba(255,196,92,0.26)');
+  paintLamplightGlow(ctx, 128, 260, 150, 'rgba(255,186,84,0.24)');
   drawEnvelopeGarland(ctx, tick);
   drawPigeonholeWall(ctx);
   drawArchiveShelves(ctx);
+  drawArchiveLadder(ctx);
   drawHangingEnvelopes(ctx, tick);
+  drawHangingParcels(ctx, tick);
   drawGiantStoppedClock(ctx, state.flags.tookHand);
   drawCabinetAlcove(ctx, state.flags.cabinetOpen);
   drawLedgerDesk(ctx);
   drawConservatoryDoor(ctx);
   drawParcelStack(ctx);
+  drawLetterBundles(ctx);
   drawHallLantern(ctx, 614, 88);
   drawHallLantern(ctx, 306, 120);
   drawFloorBoards(ctx, 368, 960, '#5a3a52', 'rgba(24,12,34,0.5)');
+  drawWarmFloorPools(ctx);
   drawHallRug(ctx);
+  drawPaperMoth(ctx, 232, 196, tick);
   paintDustMotes(ctx, 960, 400, 11, tick);
   paintPaperGrain(ctx, 960, 400, 7, 0.05);
 }
 
 function drawGiantStoppedClock(ctx, handTaken) {
-  const cx = 480, cy = 132, r = 92;
+  const cx = 480, cy = 136, r = 99;
   ctx.save();
   ctx.fillStyle = '#f6ead0';
   ctx.strokeStyle = '#b98a2e'; ctx.lineWidth = 10;
@@ -74,8 +81,8 @@ function drawGiantStoppedClock(ctx, handTaken) {
   ctx.fillStyle = '#b98a2e';
   ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#5e4512';
-  ctx.font = 'bold 17px Georgia, serif'; ctx.textAlign = 'center';
-  ctx.fillText('4:17', cx, cy + 56);
+  ctx.font = 'bold 20px Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillText('4:17', cx, cy + 62);
   ctx.restore();
 }
 
@@ -226,5 +233,67 @@ function drawHangingEnvelopes(ctx, tick) {
     ctx.beginPath(); ctx.moveTo(x + 20, 0); ctx.lineTo(x + 20 + sway, y); ctx.stroke();
     drawEnvelope(ctx, x + sway, y, 40, 27, i % 2 ? '#e9dcc0' : '#f6ead0', '#dcc491');
   });
+  ctx.restore();
+}
+
+function drawLetterBundles(ctx) {
+  ctx.save();
+  const bundle = (x, y, w) => {
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i % 2 ? '#e9dcc0' : '#f6ead0';
+      ctx.fillRect(x + (i % 2) * 3, y - i * 7, w, 8);
+      ctx.strokeStyle = 'rgba(30,24,60,0.45)'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(x + (i % 2) * 3, y - i * 7, w, 8);
+    }
+    ctx.strokeStyle = '#a83226'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x + w / 2, y - 26); ctx.lineTo(x + w / 2, y + 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + w + 3, y - 9); ctx.stroke();
+  };
+  bundle(206, 356, 52);
+  bundle(288, 362, 44);
+  bundle(700, 360, 50);
+  ctx.restore();
+}
+
+function drawArchiveLadder(ctx) {
+  ctx.save();
+  ctx.strokeStyle = '#a8743a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(252, 368); ctx.lineTo(270, 152); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(282, 368); ctx.lineTo(300, 152); ctx.stroke();
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 6; i++) {
+    const t = i / 5;
+    ctx.beginPath();
+    ctx.moveTo(256 + t * 16, 340 - t * 172);
+    ctx.lineTo(286 + t * 16, 340 - t * 172);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawHangingParcels(ctx, tick) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(220,210,180,0.55)'; ctx.lineWidth = 1.8;
+  const spots = [[756, 44, 34, 26], [816, 30, 28, 22], [420, 30, 30, 23]];
+  spots.forEach(([x, y, w, h], i) => {
+    const sway = Math.sin(tick * 0.0011 + i * 2.6) * 2.5;
+    ctx.beginPath(); ctx.moveTo(x + w / 2, 0); ctx.lineTo(x + w / 2 + sway, y); ctx.stroke();
+    ctx.fillStyle = '#a8743a'; ctx.fillRect(x + sway, y, w, h);
+    ctx.strokeStyle = '#5e3c12'; ctx.lineWidth = 2; ctx.strokeRect(x + sway, y, w, h);
+    ctx.beginPath(); ctx.moveTo(x + sway + w / 2, y); ctx.lineTo(x + sway + w / 2, y + h); ctx.stroke();
+    ctx.fillStyle = '#f3e5c3'; ctx.fillRect(x + sway + 6, y + 6, 12, 8);
+  });
+  ctx.restore();
+}
+
+function drawWarmFloorPools(ctx) {
+  ctx.save();
+  for (const [x, rx] of [[250, 150], [480, 190], [800, 160]]) {
+    const g = ctx.createRadialGradient(x, 392, 4, x, 392, rx);
+    g.addColorStop(0, 'rgba(255,196,92,0.28)');
+    g.addColorStop(1, 'rgba(255,196,92,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(x, 392, rx, 26, 0, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.restore();
 }
